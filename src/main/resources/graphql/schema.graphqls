@@ -1,0 +1,165 @@
+"""Project and task tracker API.
+
+Queries support filtering and offset pagination (page is 0-based, size 1..100).
+Nested fields (Project.tasks, Project.owner, Task.assignee, Task.project,
+User.tasks) are resolved with batch loaders, so listing many projects with
+their tasks does not turn into an N+1 query storm.
+"""
+
+enum ProjectStatus {
+    ACTIVE
+    ON_HOLD
+    COMPLETED
+    ARCHIVED
+}
+
+enum TaskStatus {
+    TODO
+    IN_PROGRESS
+    IN_REVIEW
+    DONE
+}
+
+enum Priority {
+    LOW
+    MEDIUM
+    HIGH
+    URGENT
+}
+
+type User {
+    id: ID!
+    name: String!
+    email: String!
+    "Tasks currently assigned to this user (batch loaded)."
+    tasks: [Task!]!
+    taskCount: Int!
+}
+
+type Project {
+    id: ID!
+    name: String!
+    description: String
+    status: ProjectStatus!
+    owner: User
+    "Tasks belonging to this project (batch loaded)."
+    tasks: [Task!]!
+    taskCount: Int!
+    createdAt: String!
+}
+
+type Task {
+    id: ID!
+    title: String!
+    description: String
+    status: TaskStatus!
+    priority: Priority!
+    "ISO date, e.g. 2026-12-31. Null when no deadline is set."
+    dueDate: String
+    project: Project!
+    assignee: User
+    createdAt: String!
+    updatedAt: String!
+    completedAt: String
+}
+
+type ProjectPage {
+    items: [Project!]!
+    totalCount: Int!
+    page: Int!
+    size: Int!
+    totalPages: Int!
+}
+
+type TaskPage {
+    items: [Task!]!
+    totalCount: Int!
+    page: Int!
+    size: Int!
+    totalPages: Int!
+}
+
+type Stats {
+    totalProjects: Int!
+    totalTasks: Int!
+    openTasks: Int!
+    doneTasks: Int!
+    overdueTasks: Int!
+    totalUsers: Int!
+}
+
+input CreateUserInput {
+    name: String!
+    email: String!
+}
+
+input CreateProjectInput {
+    name: String!
+    description: String
+    status: ProjectStatus
+    ownerId: ID
+}
+
+input UpdateProjectInput {
+    name: String
+    description: String
+    status: ProjectStatus
+    ownerId: ID
+}
+
+input CreateTaskInput {
+    title: String!
+    description: String
+    priority: Priority
+    dueDate: String
+    projectId: ID!
+    assigneeId: ID
+}
+
+input UpdateTaskInput {
+    title: String
+    description: String
+    priority: Priority
+    dueDate: String
+    assigneeId: ID
+}
+
+type Query {
+    "List projects. Optional status filter and case-insensitive name/description search."
+    projects(status: ProjectStatus, search: String, page: Int = 0, size: Int = 20): ProjectPage!
+    project(id: ID!): Project
+
+    "List tasks. Filter by project, status, assignee, priority, or free-text search."
+    tasks(projectId: ID, status: TaskStatus, assigneeId: ID, priority: Priority,
+          search: String, page: Int = 0, size: Int = 20): TaskPage!
+    task(id: ID!): Task
+
+    users: [User!]!
+    user(id: ID!): User
+
+    stats: Stats!
+}
+
+type Mutation {
+    createUser(input: CreateUserInput!): User!
+
+    createProject(input: CreateProjectInput!): Project!
+    updateProject(id: ID!, input: UpdateProjectInput!): Project!
+    "Deletes the project and all of its tasks. Returns true when a project was deleted."
+    deleteProject(id: ID!): Boolean!
+
+    createTask(input: CreateTaskInput!): Task!
+    updateTask(id: ID!, input: UpdateTaskInput!): Task!
+    deleteTask(id: ID!): Boolean!
+
+    """
+    Move a task through its workflow. Allowed transitions:
+    TODO -> IN_PROGRESS, IN_PROGRESS -> IN_REVIEW or TODO,
+    IN_REVIEW -> DONE or IN_PROGRESS, DONE -> IN_PROGRESS (reopen).
+    Anything else is rejected with a BAD_REQUEST GraphQL error.
+    """
+    transitionTaskStatus(id: ID!, status: TaskStatus!): Task!
+
+    "Assign a task to a user, or pass a null assigneeId to unassign it."
+    assignTask(id: ID!, assigneeId: ID): Task!
+}
