@@ -1,0 +1,177 @@
+:root {
+  color-scheme: light;
+  --ink: #17202b;
+  --muted: #5b6b7c;
+  --accent: #5b3df5;
+  --accent-soft: #efeaff;
+  --line: #e3e8ef;
+  --card: #ffffff;
+  --bg: #f6f7fb;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 40px 20px 56px;
+}
+
+.hero {
+  background: linear-gradient(135deg, #241a5e, #5b3df5 60%, #8b5cf6);
+  color: #fff;
+  border-radius: 24px;
+  padding: 36px;
+  margin-bottom: 24px;
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.8;
+  margin: 0 0 8px;
+}
+
+.hero h1 { margin: 0 0 10px; font-size: clamp(32px, 5vw, 48px); }
+.subtitle { margin: 0; max-width: 640px; opacity: 0.92; line-height: 1.55; }
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  margin: 28px 0 0;
+}
+
+.stats dt { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.75; }
+.stats dd { margin: 4px 0 0; font-size: 30px; font-weight: 800; }
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .grid { grid-template-columns: 1fr; }
+  .hero { padding: 26px; }
+}
+
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+
+.chip {
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+.tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+
+.card, .panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 18px 20px;
+  box-shadow: 0 6px 24px rgba(23, 32, 43, 0.05);
+}
+
+.card-head { display: flex; justify-content: space-between; gap: 12px; align-items: start; }
+.card h3 { margin: 0; font-size: 17px; }
+
+.badge {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.badge.priority-urgent { background: #ffe4e0; color: #b3261e; }
+.badge.priority-high { background: #fff1d6; color: #8a5a00; }
+.badge.priority-low { background: #e6f4ea; color: #1e6b34; }
+
+.muted { color: var(--muted); }
+.card .muted { margin: 8px 0 0; font-size: 14px; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+
+button {
+  font: inherit;
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  width: 100%;
+  padding: 11px 14px;
+}
+
+button.primary:hover:not(:disabled) { color: #fff; filter: brightness(1.08); }
+
+.column { display: grid; gap: 18px; }
+.panel h2 { margin: 0 0 14px; font-size: 18px; }
+
+.panel label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+.panel input, .panel select {
+  font: inherit;
+  font-weight: 500;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: #fff;
+}
+
+.projects { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.projects span { display: block; font-size: 13px; margin-top: 2px; }
+
+.error {
+  background: #fff4f2;
+  border: 1px solid #f3c2bb;
+  color: #7a1f16;
+  border-radius: 14px;
+  padding: 14px 18px;
+  margin-bottom: 20px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+footer { margin-top: 32px; font-size: 14px; }
+code { background: var(--accent-soft); padding: 2px 6px; border-radius: 6px; }
